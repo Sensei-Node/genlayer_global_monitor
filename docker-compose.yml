@@ -1,25 +1,4 @@
-version: "3.9"
-
 services:
-  caddy:
-    image: caddy:2.8
-    ports:
-      - "${HTTP_PORT:-80}:80"
-      - "${HTTPS_PORT:-443}:443"
-    environment:
-      - PROM_PUBLIC_HOST=${PROM_PUBLIC_HOST}
-      - GRAFANA_HOST=${GRAFANA_HOST}
-      - REMOTE_WRITE_USER=${REMOTE_WRITE_USER}
-      - REMOTE_WRITE_BCRYPT=${REMOTE_WRITE_BCRYPT}
-      - REMOTE_WRITE_MAX_BODY=${REMOTE_WRITE_MAX_BODY}
-    volumes:
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
-      - caddy-config:/config
-    networks:
-      - monitor
-    restart: unless-stopped
-
   prometheus:
     image: prom/prometheus:v2.53.0
     command:
@@ -33,6 +12,8 @@ services:
       - prometheus-data:/prometheus
     networks:
       - monitor
+    ports:
+      - "${PROM_PUBLIC_PORT:-9090}:9090"
     restart: unless-stopped
 
   grafana:
@@ -40,14 +21,14 @@ services:
     environment:
       - GF_SECURITY_ADMIN_USER=${GF_SECURITY_ADMIN_USER:-admin}
       - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD:-admin}
-      - GF_SERVER_DOMAIN=${GRAFANA_HOST}
-      - GF_SERVER_ROOT_URL=%(protocol)s://%(domain)s/
     volumes:
       - grafana-data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
     networks:
       - monitor
     restart: unless-stopped
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
 
 networks:
   monitor:
@@ -55,5 +36,3 @@ networks:
 volumes:
   prometheus-data:
   grafana-data:
-  caddy-data:
-  caddy-config:
