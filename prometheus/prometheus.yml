@@ -1,0 +1,5 @@
+global:
+  evaluation_interval: 30s
+
+# Acting purely as a remote_write receiver; no local scrape jobs.
+rule_files: []
